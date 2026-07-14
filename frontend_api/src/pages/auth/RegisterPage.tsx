@@ -87,9 +87,8 @@ export default function RegisterPage() {
         </div>,
       );
       if (error.fieldErrors) {
-        Object.entries(error.fieldErrors).forEach((msg) => {
-          // eslint-disable-next-line
-          (setError as unknown as keyof RegisterCredentials, { message: msg });
+        Object.entries(error.fieldErrors).forEach(([field, msg]) => {
+          setError(field as keyof RegisterCredentials, { message: msg });
         });
       }
     }
