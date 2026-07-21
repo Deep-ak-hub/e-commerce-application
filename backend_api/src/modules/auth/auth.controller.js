@@ -173,7 +173,8 @@ class AuthController {
       }
 
       //user found
-      if (!bcrypt.compareSync(password, userDetail.password)) {
+      const isPasswordMatch = await bcrypt.compare(password, userDetail.password)
+      if (!isPasswordMatch) {
         throw {
           code: 422,
           message: "Credentials doesnot match",
