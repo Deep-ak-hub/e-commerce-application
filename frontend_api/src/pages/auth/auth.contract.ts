@@ -5,6 +5,21 @@ import {
   phoneRegex,
 } from "../../constants/Regex";
 
+export interface IUserProfile {
+  _id: string;
+  name: string;
+  email: string;
+  role: string;
+  phone: string;
+  gender: string | null;
+  image: {
+    publicId: string;
+    url: string;
+    thumbUrl: string;
+  };
+  status: string;
+}
+
 export interface IRegisterCredentials {
   name: string;
   email: string;

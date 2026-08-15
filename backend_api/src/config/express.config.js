@@ -1,14 +1,5 @@
 const express = require("express");
-// const { mongoDbInit } = require("./mongodb.config.js");
 
-// Ensure MongoDB initialization errors are handled
-/* mongoDbInit().catch((err) => {
-  console.error("Failed to initialize MongoDB");
-  console.error("Error message:", err.message || err);
-  console.error("Error status:", err.status);
-  process.exit(1);
-});
- */
 const router = require("./router.config.js");
 const ErrorHandler = require("../middlewares/error-handling.middleware.js");
 const cors = require("cors");
@@ -29,7 +20,6 @@ app.use(limiter)
 
 app.use(helmet())
 
-// Parser
 app.use(
   express.json({
     limit: "5mb",
@@ -43,9 +33,11 @@ app.use(
 );
 
 app.use("/api/v1", router);
-// app.use('/api/v2',router)
 
-// 404 error
+app.get("/health", (req, res, next) => {
+  res.status(200).send("Server is alive")
+})
+
 app.use((req, res, next) => {
   next({
     error: null,

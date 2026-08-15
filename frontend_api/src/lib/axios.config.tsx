@@ -1,4 +1,5 @@
 import axios, { AxiosError } from "axios";
+import Cookies from "js-cookie";
 import { AppConfig } from "../config/app.config";
 
 export interface ApiErrorResponse {
@@ -31,7 +32,7 @@ const axiosInstance = axios.create({
 // REQUEST interceptor — attaches token to every outgoing API call
 axiosInstance.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("token");
+    const token = Cookies.get("_accesstoken");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }

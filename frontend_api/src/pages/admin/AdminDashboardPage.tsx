@@ -1,10 +1,7 @@
 import { useState } from "react";
 import {
   ArrowPathIcon,
-  ArrowTrendingUpIcon,
   BanknotesIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   ClockIcon,
   CubeIcon,
   ExclamationTriangleIcon,
@@ -17,28 +14,22 @@ import {
   recentOrders,
   topProducts,
 } from "./AdminDashboardData";
-
-function orderStatusClass(status: string) {
-  switch (status) {
-    case "Completed":
-      return "bg-success-100 text-success-700 ring-1 ring-success-300";
-    case "Processing":
-      return "bg-info-100 text-info-700 ring-1 ring-info-300";
-    case "Shipped":
-      return "bg-accent-100 text-accent-700 ring-1 ring-accent-300";
-    case "Refunded":
-      return "bg-error-100 text-error-700 ring-1 ring-error-300";
-    default:
-      return "bg-neutral-100 text-neutral-700 ring-1 ring-neutral-300";
-  }
-}
+import { KpiCard } from "../../components/admin/KpiCard";
+import { OrderStatusBadge } from "../../components/admin/OrderStatusBadge";
+import { Pagination } from "../../components/admin/Pagination";
+import { StatRow } from "../../components/admin/StatRow";
+import { LowStockItem } from "../../components/admin/LowStockItem";
+import { TopMoverItem } from "../../components/admin/TopMoverItem";
 
 const ORDERS_PER_PAGE = 5;
 
 export default function AdminDashboardPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const totalPages = Math.max(1, Math.ceil(recentOrders.length / ORDERS_PER_PAGE));
-  const paginatedOrders = recentOrders.slice((currentPage - 1) * ORDERS_PER_PAGE,currentPage * ORDERS_PER_PAGE);
+  const paginatedOrders = recentOrders.slice(
+    (currentPage - 1) * ORDERS_PER_PAGE,
+    currentPage * ORDERS_PER_PAGE,
+  );
 
   return (
     <div className="space-y-5 sm:space-y-6 lg:space-y-8 p-3 sm:p-4 md:p-6 bg-bg-secondary">
@@ -52,59 +43,24 @@ export default function AdminDashboardPage() {
         </p>
       </header>
 
-      {/* KPI cards — 1 col → 2 col → 4 col */}
+      {/* KPI cards */}
       <section aria-label="Key performance indicators">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-          {kpiCards.map(({ label, value, sub, change, icon: Icon, accent }) => (
-            <article
-              key={label}
-              className="relative overflow-hidden rounded-xl border border-border-light bg-bg-primary p-4 text-text-primary shadow-sm sm:p-5 hover:shadow-lg transition-shadow"
-            >
-              <div
-                className={`pointer-events-none absolute inset-0 bg-linear-to-br ${accent} opacity-5`}
-                aria-hidden
-              />
-              <div className="relative flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-text-tertiary sm:text-sm truncate">
-                    {label}
-                  </p>
-                  <p className="mt-1.5 text-xl font-bold tracking-tight tabular-nums text-text-primary sm:text-2xl md:text-3xl">
-                    {value}
-                  </p>
-                  <p className="mt-0.5 text-xs text-text-secondary truncate">
-                    {sub}
-                  </p>
-                  <p className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-success-600">
-                    <ArrowTrendingUpIcon
-                      className="size-3.5 shrink-0"
-                      aria-hidden
-                    />
-                    <span className="truncate">{change} vs yesterday</span>
-                  </p>
-                </div>
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-primary-500 to-primary-600 text-bg-primary shadow-md sm:size-12">
-                  <Icon className="size-5 sm:size-6" aria-hidden />
-                </span>
-              </div>
-            </article>
+          {kpiCards.map((card) => (
+            <KpiCard key={card.label} {...card} />
           ))}
         </div>
       </section>
 
-      {/* Main content grid — stacks on mobile, 3-col on xl */}
       <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:gap-6 xl:grid-cols-3">
-        {/* Orders table — full width until xl */}
+        {/* Orders table */}
         <section
           className="min-w-0 overflow-hidden rounded-xl border border-border-light bg-bg-primary shadow-md xl:col-span-2 hover:shadow-lg transition-shadow"
           aria-labelledby="orders-heading"
         >
           <div className="flex flex-col gap-3 border-b border-border-light bg-bg-secondary px-3 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-4 sm:py-4 md:px-5">
             <div className="min-w-0">
-              <h3
-                id="orders-heading"
-                className="text-sm font-bold text-text-primary sm:text-base"
-              >
+              <h3 id="orders-heading" className="text-sm font-bold text-text-primary sm:text-base">
                 Latest orders
               </h3>
               <p className="text-xs text-text-tertiary sm:text-sm">
@@ -135,16 +91,11 @@ export default function AdminDashboardPage() {
               </thead>
               <tbody className="divide-y divide-border-light">
                 {paginatedOrders.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="bg-bg-primary text-text-primary transition hover:bg-bg-tertiary"
-                  >
+                  <tr key={row.id} className="bg-bg-primary text-text-primary transition hover:bg-bg-tertiary">
                     <td className="whitespace-nowrap px-3 py-3 font-mono text-xs font-semibold md:px-5 text-primary-600">
                       {row.id}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 md:px-5 font-medium">
-                      {row.customer}
-                    </td>
+                    <td className="whitespace-nowrap px-3 py-3 md:px-5 font-medium">{row.customer}</td>
                     <td className="whitespace-nowrap px-3 py-3 tabular-nums md:px-5 font-semibold text-success-600">
                       {row.amount}
                     </td>
@@ -154,17 +105,12 @@ export default function AdminDashboardPage() {
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 md:px-5">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${orderStatusClass(row.status)}`}
-                      >
-                        {row.status}
-                      </span>
+                      <OrderStatusBadge status={row.status} />
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-text-tertiary md:px-5 text-xs">
                       {row.time}
                     </td>
                     <td className="px-3 py-3 md:px-5">
-                      {/* Stack buttons on xs, row on sm+ */}
                       <div className="flex flex-col gap-1.5 xs:flex-row xs:flex-wrap min-w-25">
                         <button
                           type="button"
@@ -193,59 +139,16 @@ export default function AdminDashboardPage() {
             </table>
           </div>
 
-          {/* Pagination bar */}
-          <div className="flex items-center justify-between border-t border-border-light bg-bg-primary px-3 py-3 sm:px-5 sm:py-4">
-            {/* Left: Previous */}
-            <button
-              type="button"
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={currentPage === 1}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border-default bg-bg-primary px-3 py-1.5 text-xs font-semibold text-text-primary shadow-sm transition hover:bg-bg-tertiary disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 sm:px-4 sm:py-2 sm:text-sm"
-            >
-              <ChevronLeftIcon className="size-4" aria-hidden />
-              Previous
-            </button>
-
-            {/* Centre: page numbers */}
-            <div className="flex items-center gap-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                (page) => (
-                  <button
-                    key={page}
-                    type="button"
-                    onClick={() => setCurrentPage(page)}
-                    aria-current={page === currentPage ? "page" : undefined}
-                    className={`
-                    inline-flex size-8 items-center justify-center rounded-lg text-xs font-semibold transition
-                    focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400
-                    ${
-                      page === currentPage
-                        ? "bg-primary-600 text-white shadow-sm"
-                        : "border border-border-default bg-bg-primary text-text-secondary hover:bg-bg-tertiary"
-                    }
-                  `}
-                  >
-                    {page}
-                  </button>
-                ),
-              )}
-            </div>
-
-            {/* Right: Next */}
-            <button
-              type="button"
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              disabled={currentPage === totalPages}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border-default bg-bg-primary px-3 py-1.5 text-xs font-semibold text-text-primary shadow-sm transition hover:bg-bg-tertiary disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 sm:px-4 sm:py-2 sm:text-sm"
-            >
-              Next
-              <ChevronRightIcon className="size-4" aria-hidden />
-            </button>
-          </div>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
         </section>
 
-        {/* Sidebar widgets — stack vertically, side-by-side on md, column again on xl */}
+        {/* Sidebar widgets */}
         <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-1">
+          
           {/* Settlement snapshot */}
           <section
             className="rounded-xl border border-border-light bg-bg-primary p-4 shadow-md sm:p-5 hover:shadow-lg transition-shadow"
@@ -253,44 +156,19 @@ export default function AdminDashboardPage() {
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h3
-                  id="cashflow-heading"
-                  className="text-sm font-bold text-text-primary sm:text-base"
-                >
+                <h3 id="cashflow-heading" className="text-sm font-bold text-text-primary sm:text-base">
                   Settlement snapshot
                 </h3>
                 <p className="mt-1 text-xs text-text-tertiary font-medium sm:text-sm">
                   Card batches vs cash drawer
                 </p>
               </div>
-              <BanknotesIcon
-                className="size-7 sm:size-8 shrink-0 text-primary-600"
-                aria-hidden
-              />
+              <BanknotesIcon className="size-7 sm:size-8 shrink-0 text-primary-600" aria-hidden />
             </div>
             <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between gap-4 pb-2">
-                <dt className="text-text-secondary font-medium">
-                  Card (settled)
-                </dt>
-                <dd className="font-bold tabular-nums text-text-primary">
-                  $3,120.00
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4 pb-2">
-                <dt className="text-text-secondary font-medium">Cash drawer</dt>
-                <dd className="font-bold tabular-nums text-text-primary">
-                  $1,166.40
-                </dd>
-              </div>
-              <div className="flex justify-between gap-4 border-t border-border-light pt-2">
-                <dt className="font-semibold text-text-primary">
-                  Pending capture
-                </dt>
-                <dd className="font-bold tabular-nums text-success-600">
-                  $412.80
-                </dd>
-              </div>
+              <StatRow label="Card (settled)" value="$3,120.00" />
+              <StatRow label="Cash drawer" value="$1,166.40" />
+              <StatRow label="Pending capture" value="$412.80" isTotal />
             </dl>
           </section>
 
@@ -305,10 +183,7 @@ export default function AdminDashboardPage() {
                 aria-hidden
               />
               <div>
-                <h3
-                  id="stock-heading"
-                  className="text-sm font-bold text-warning-900 sm:text-base"
-                >
+                <h3 id="stock-heading" className="text-sm font-bold text-warning-900 sm:text-base">
                   Low stock
                 </h3>
                 <p className="mt-1 text-xs text-warning-700 font-medium sm:text-sm">
@@ -318,17 +193,7 @@ export default function AdminDashboardPage() {
             </div>
             <ul className="mt-4 space-y-2 text-sm">
               {lowStockItems.map((item) => (
-                <li
-                  key={item.sku}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-warning-200 bg-bg-primary px-3 py-2 hover:bg-bg-secondary transition"
-                >
-                  <span className="min-w-0 truncate font-medium text-text-primary text-xs sm:text-sm">
-                    {item.name}
-                  </span>
-                  <span className="shrink-0 tabular-nums text-warning-700 font-semibold text-xs sm:text-sm">
-                    {item.qty} left
-                  </span>
-                </li>
+                <LowStockItem key={item.sku} name={item.name} qty={item.qty} />
               ))}
             </ul>
           </section>
@@ -338,30 +203,12 @@ export default function AdminDashboardPage() {
             className="rounded-xl border border-border-light bg-bg-primary p-4 shadow-md sm:p-5 hover:shadow-lg transition-shadow"
             aria-labelledby="top-products-heading"
           >
-            <h3
-              id="top-products-heading"
-              className="text-sm font-bold text-text-primary sm:text-base"
-            >
+            <h3 id="top-products-heading" className="text-sm font-bold text-text-primary sm:text-base">
               Top movers (7d)
             </h3>
             <ul className="mt-4 space-y-2.5">
               {topProducts.map((p, i) => (
-                <li
-                  key={p.name}
-                  className="flex items-center justify-between gap-3 text-sm border-b border-border-light pb-2 last:border-b-0"
-                >
-                  <span className="flex min-w-0 items-center gap-2 sm:gap-3">
-                    <span className="flex size-7 sm:size-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-primary-500 to-primary-600 text-xs font-bold text-bg-primary">
-                      {i + 1}
-                    </span>
-                    <span className="truncate font-medium text-text-primary text-xs sm:text-sm">
-                      {p.name}
-                    </span>
-                  </span>
-                  <span className="shrink-0 tabular-nums font-semibold text-success-600 text-xs sm:text-sm">
-                    {p.units} · {p.rev}
-                  </span>
-                </li>
+                <TopMoverItem key={p.name} rank={i + 1} name={p.name} units={p.units} rev={p.rev} />
               ))}
             </ul>
           </section>
@@ -372,14 +219,8 @@ export default function AdminDashboardPage() {
             aria-labelledby="hours-heading"
           >
             <div className="flex items-center gap-2">
-              <ClockIcon
-                className="size-4 sm:size-5 text-accent-700"
-                aria-hidden
-              />
-              <h3
-                id="hours-heading"
-                className="text-xs font-bold text-accent-900 sm:text-sm"
-              >
+              <ClockIcon className="size-4 sm:size-5 text-accent-700" aria-hidden />
+              <h3 id="hours-heading" className="text-xs font-bold text-accent-900 sm:text-sm">
                 Peak hours (today)
               </h3>
             </div>
@@ -404,14 +245,8 @@ export default function AdminDashboardPage() {
             aria-labelledby="quick-heading"
           >
             <div className="flex items-center gap-2">
-              <CubeIcon
-                className="size-4 sm:size-5 text-primary-600"
-                aria-hidden
-              />
-              <h3
-                id="quick-heading"
-                className="text-sm font-bold text-primary-900 sm:text-base"
-              >
+              <CubeIcon className="size-4 sm:size-5 text-primary-600" aria-hidden />
+              <h3 id="quick-heading" className="text-sm font-bold text-primary-900 sm:text-base">
                 Quick actions
               </h3>
             </div>

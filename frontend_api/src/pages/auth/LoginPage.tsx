@@ -6,8 +6,9 @@ import { IoMdLock } from "react-icons/io";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import axiosInstance, { type ApiError } from "../../lib/axios.config";
+import { type ApiError } from "../../lib/axios.config";
 import { toast } from "react-toastify";
+import { useAuth } from "../../hooks/authHook";
 
 export interface ILoginCredentials {
   email: string;
@@ -35,6 +36,7 @@ export default function LoginPage() {
     });
   }; */
 
+  const {login} = useAuth()
   const navigate = useNavigate();
 
   const {
@@ -51,24 +53,17 @@ export default function LoginPage() {
 
   const submitForm = async (data: LoginCredentials) => {
     try {
-      const response = await axiosInstance.post("/auth/login", {
-        username: data.email,
-        password: data.password,
-      });
-      console.log(response);
+      const loggedInUser = await login(data);
+      const role = loggedInUser?.role?.toLowerCase();
 
-      const { token, role } = response.data;
+      const routes: Record<string, string> = {
+        admin: "/admin",
+        seller: "/dashboard",
+        customer: "/products",
+      };
 
-      localStorage.setItem("token", token);
-      localStorage.setItem("role", role);
-
-      if (role.toLowerCase() === "admin") {
-        navigate("/admin");
-      } else if (role.toLowerCase() === "seller") {
-        navigate("/admin");
-      } else {
-        navigate("/products");
-      }
+      const targetRoute = routes[role || ""] || "/products";
+      navigate(targetRoute, { replace: true });
     } catch (exception) {
       const error = exception as ApiError;
 
