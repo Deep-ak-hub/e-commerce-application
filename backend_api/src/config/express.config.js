@@ -34,7 +34,7 @@ app.use(
 
 app.use("/api/v1", router);
 
-app.get("/health", (req, res, next) => {
+app.get("/health", (req, res) => {
   res.status(200).send("Server is alive")
 })
 

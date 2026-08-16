@@ -1,8 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { PageTitle } from "../../components/ui/PageTitleComponent";
-import InputComponent, {
-  FileComponent,
-} from "../../components/form/InputComponent";
+import InputComponent from "../../components/form/InputComponent";
 import { MdOutlineEmail } from "react-icons/md";
 import { FaUser } from "react-icons/fa";
 import { IoMdLock } from "react-icons/io";
@@ -150,11 +148,11 @@ export default function RegisterPage() {
           error={errors.phone?.message}
         />
 
-        <FileComponent
+        {/* <FileComponent
           placeholder="Images"
           registration={register("image")}
           error={errors.image?.message}
-        />
+        /> */}
 
         <ButtonComponent
           type="submit"
