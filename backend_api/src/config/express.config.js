@@ -14,11 +14,16 @@ const limiter = rateLimit({
   limit: 30,
   standardHeaders: "draft-8",
   legacyHeaders: false,
-})
+  skip: (req) => req.path === "/health",
+});
 
-app.use(limiter)
+app.get("/health", (req, res) => {
+  res.status(200).send("Server is alive");
+});
 
-app.use(helmet())
+app.use(limiter);
+
+app.use(helmet());
 
 app.use(
   express.json({
@@ -33,10 +38,6 @@ app.use(
 );
 
 app.use("/api/v1", router);
-
-app.get("/health", (req, res) => {
-  res.status(200).send("Server is alive")
-})
 
 app.use((req, res, next) => {
   next({
