@@ -44,6 +44,7 @@ app.use((req, res, next) => {
     error: null,
     message: "not found",
     status: "NOT_FOUND_ERR",
+    code: 404
   });
 });
 
